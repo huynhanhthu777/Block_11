@@ -1,0 +1,20 @@
+{
+  "name": "pinky-chat",
+  "version": "1.0.0",
+  "description": "Block 11 - Realtime chat: Google login, friends, Supabase, WebSocket, rich text, image upload",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "google-auth-library": "^9.14.0",
+    "sanitize-html": "^2.13.0",
+    "quill": "2.0.3",
+    "ws": "^8.18.0"
+  }
+}
