@@ -6,7 +6,7 @@ const config = require("./config");
 const { requireAuth } = require("./auth");
 const routes = require("./routes");
 const ws = require("./ws");
-const { cleanupUnattached } = require("./images");
+const { cleanupUnattached, ensureBucket, downloadImage } = require("./images");
 
 const app = express();
 app.disable("x-powered-by");
@@ -33,20 +33,27 @@ app.use((req, res, next) => {
 
 app.put("/api/rooms/:id/settings", express.json({ limit: "400kb" })); // nét vẽ trên nền có thể lớn hơn
 app.use(express.json({ limit: "16kb" }));
+app.get("/healthz", (req, res) => res.send("ok")); // health check của Render
 app.use("/api", routes);
 
-// Ảnh upload: chỉ người đã đăng nhập mới xem được; tên file là key ngẫu nhiên
-app.use(
-  "/media",
-  requireAuth,
-  express.static(config.UPLOAD_DIR, {
-    index: false,
-    dotfiles: "deny",
-    maxAge: "7d",
-    setHeaders: (res) =>
-      res.setHeader("Cache-Control", "private, max-age=604800"),
-  }),
-);
+// Ảnh upload: chỉ người đã đăng nhập mới xem được; tên file là key ngẫu nhiên; bytes lấy từ Supabase Storage
+const MIME = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+};
+app.get("/media/:key", requireAuth, async (req, res) => {
+  const m = /^[a-f0-9]{32}\.(jpg|png|webp|gif)$/.exec(req.params.key);
+  if (!m) return res.status(404).end();
+  const buf = await downloadImage(req.params.key).catch(() => null);
+  if (!buf) return res.status(404).end();
+  res.set({
+    "Content-Type": MIME[m[1]],
+    "Cache-Control": "private, max-age=604800",
+  });
+  res.send(buf);
+});
 
 // Quill: phục vụ đúng phiên bản trong package.json (node_modules/quill); nếu chưa npm install thì chuyển sang CDN cùng phiên bản
 const QUILL_DIST = path.join(__dirname, "..", "node_modules", "quill", "dist");
@@ -95,7 +102,9 @@ server.listen(config.PORT, () => {
 });
 
 // Dọn ảnh chưa dùng: lúc khởi động và mỗi giờ
-cleanupUnattached().catch((e) => console.error("[cleanup]", e.message));
+ensureBucket()
+  .then(() => cleanupUnattached())
+  .catch((e) => console.error("[storage]", e.message));
 setInterval(
   () => cleanupUnattached().catch((e) => console.error("[cleanup]", e.message)),
   3600 * 1000,

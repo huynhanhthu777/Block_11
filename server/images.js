@@ -1,15 +1,22 @@
-const fs = require("fs");
-const fsp = fs.promises;
-const path = require("path");
 const crypto = require("crypto");
 const db = require("./db");
-const {
-  UPLOAD_DIR,
-  MAX_IMAGE_BYTES,
-  UNATTACHED_TTL_HOURS,
-} = require("./config");
+const { MAX_IMAGE_BYTES, UNATTACHED_TTL_HOURS } = require("./config");
 
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// Bytes ảnh nằm trong Supabase Storage (bucket private) để dùng chung giữa local/Render và không mất khi redeploy.
+const BUCKET = process.env.STORAGE_BUCKET || "uploads";
+
+async function ensureBucket() {
+  const { error } = await db.storage.createBucket(BUCKET, { public: false });
+  if (error && !/already exists|duplicate/i.test(error.message || "")) {
+    console.error("[storage] không tạo được bucket:", error.message);
+  }
+}
+
+async function downloadImage(storageKey) {
+  const { data, error } = await db.storage.from(BUCKET).download(storageKey);
+  if (error || !data) return null;
+  return Buffer.from(await data.arrayBuffer());
+}
 
 // ---------------------------------------------------------------------------
 // Kiểm tra ảnh bằng NỘI DUNG THẬT (không tin tên file / MIME client gửi).
@@ -204,8 +211,10 @@ async function saveImage({ buffer, ownerId, kind }) {
     throw e;
   }
   const storageKey = crypto.randomBytes(16).toString("hex") + info.ext; // key ngẫu nhiên do server sinh
-  const filePath = path.join(UPLOAD_DIR, storageKey);
-  await fsp.writeFile(filePath, buffer, { flag: "wx" });
+  const up = await db.storage
+    .from(BUCKET)
+    .upload(storageKey, buffer, { contentType: info.mime, upsert: false });
+  if (up.error) throw up.error;
 
   const { data, error } = await db
     .from("images")
@@ -220,7 +229,10 @@ async function saveImage({ buffer, ownerId, kind }) {
     .select("id")
     .single();
   if (error) {
-    await fsp.unlink(filePath).catch(() => {});
+    await db.storage
+      .from(BUCKET)
+      .remove([storageKey])
+      .catch(() => {});
     throw error;
   }
   return { id: data.id, url: `/media/${storageKey}` };
@@ -238,10 +250,11 @@ async function cleanupUnattached() {
     .lt("created_at", cutoff)
     .limit(200);
   if (error || !data || !data.length) return 0;
-  for (const img of data) {
-    // Ảnh nền đang được dùng thì đã 'attached', nên ở đây an toàn để xóa.
-    await fsp.unlink(path.join(UPLOAD_DIR, img.storage_key)).catch(() => {});
-  }
+  // Ảnh nền đang được dùng thì đã 'attached', nên ở đây an toàn để xóa.
+  await db.storage
+    .from(BUCKET)
+    .remove(data.map((i) => i.storage_key))
+    .catch(() => {});
   await db
     .from("images")
     .delete()
@@ -253,4 +266,10 @@ async function cleanupUnattached() {
   return data.length;
 }
 
-module.exports = { sniffImage, saveImage, cleanupUnattached };
+module.exports = {
+  sniffImage,
+  saveImage,
+  cleanupUnattached,
+  ensureBucket,
+  downloadImage,
+};
