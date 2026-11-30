@@ -9,7 +9,7 @@
 - Chat realtime 1-1 với bạn bè + 2 phòng chung tạo sẵn (`Chung`, `Web`).
 - **Danh sách bạn bè hiện online / offline** (kèm "offline X phút trước").
 - Rich text (đoạn văn, **đậm**, _nghiêng_, danh sách, link) bằng Quill; server validate + sanitize.
-- Đính kèm tối đa 1 ảnh / tin; **ảnh lưu trong thư mục local `uploads/`**.
+- Đính kèm tối đa 1 ảnh / tin; **ảnh lưu trong Supabase Storage (bucket private `uploads`)**.
 - **Đổi ảnh nền phòng chat**: chọn mẫu có sẵn hoặc chọn ảnh từ máy (mỗi người một nền riêng cho từng phòng).
 - **Vẽ gửi bạn** (kiểu Instagram): nút ✏️ ở thanh soạn tin → vẽ bằng bút/tẩy, chọn màu, cỡ nét, hoàn tác → gửi vào chat như một ảnh.
 - Bấm **hình đại diện** của mình để xổ ra khung _Kết bạn bằng Gmail_ và _Lời mời_ (có chấm đỏ báo số lời mời mới); bấm lần nữa để ẩn.
@@ -86,7 +86,7 @@ server/        index.js (HTTP, bảo mật), ws.js (WebSocket, room, presence), 
                auth.js (Google + cookie phiên), sanitize.js, images.js, social.js, config.js, db.js
 public/        index.html, styles.css, app.js (SPA phía client)
 supabase/      schema.sql
-uploads/       ảnh upload (local file storage, không commit)
+uploads/       (chỉ còn dùng cho `scripts/migrate-uploads.js` khi chuyển ảnh cũ lên Supabase Storage; không commit)
 docs/          ARCHITECTURE.md (kiến trúc, đặc tả HTTP/WS, quyết định, giới hạn, checklist test)
 ```
 

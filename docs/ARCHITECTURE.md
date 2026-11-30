@@ -15,7 +15,7 @@ Browser (HTML/CSS/JS + Quill)
    ▼
 Node.js (Express + ws)  ── validate + sanitize ──►  Supabase (PostgreSQL)  : users, rooms, friendships, messages, images, room_settings
    │
-   └── ghi bytes ảnh ──► thư mục local  uploads/<storageKey>
+   └── ghi bytes ảnh ──► Supabase Storage  bucket `uploads` (private) / <storageKey>
 ```
 
 | Thành phần   | Trách nhiệm                                                               |
@@ -24,7 +24,7 @@ Node.js (Express + ws)  ── validate + sanitize ──►  Supabase (PostgreS
 | HTTP API     | Danh sách phòng, lịch sử (phân trang), upload ảnh, bạn bè, cài đặt nền    |
 | WebSocket    | Chỉ chuyển tiếp sự kiện realtime theo room + presence                     |
 | Database     | Dữ liệu bền vững                                                          |
-| File storage | Bytes ảnh (local filesystem)                                              |
+| File storage | Bytes ảnh (Supabase Storage, bucket private `uploads`)                    |
 | Server       | Xác thực, kiểm tra membership, validate/sanitize, lưu rồi mới broadcast   |
 
 ### Luồng gửi tin
@@ -85,7 +85,7 @@ Xem `supabase/schema.sql`. Điểm chính:
 - `friendships(requester, addressee, status, room_id)` — unique index theo `(least, greatest)` ⇒ mỗi cặp 1 quan hệ.
 - `messages(id bigint identity, room_id, user_id, display_name, content, format, version, client_message_id, image_id)`
   — `unique(user_id, client_message_id)` chống trùng; `unique(image_id)` mỗi ảnh chỉ gắn 1 tin.
-- `images(storage_key, mime, size_bytes, kind, owner_id, status unattached|attached)` — bytes ở `uploads/`.
+- `images(storage_key, mime, size_bytes, kind, owner_id, status unattached|attached)` — bytes ở Supabase Storage, bucket `uploads` (tên file = `storage_key`).
 - `room_settings(user_id, room_id, background, doodle)` — nền riêng của từng người; `doodle` là JSON nét vẽ vector.
 - Hàm `send_message(...)` — gắn ảnh + insert message trong một transaction (quyền execute chỉ cấp cho `service_role`).
 - RLS bật cho mọi bảng, không có policy ⇒ anon key không đọc được; server dùng `service_role`.
@@ -151,7 +151,7 @@ Chưa chạy end-to-end với Supabase/Google thật.
 | Đổi phòng mất nháp; tin đang gửi dở bị bỏ theo dõi ack                                                | Nháp theo phòng; giữ `pending` khi đổi phòng                                                                              | `public/app.js`                        |
 | Logout không thu hồi được token                                                                       | Chưa sửa, ghi vào giới hạn (mục 6)                                                                                        | —                                      |
 
-Nhóm tự điền: phần nào nhóm đã đọc lại / kiểm thử độc lập: **********\_\_**********
+Nhóm tự điền: phần nào nhóm đã đọc lại / kiểm thử độc lập: ****\*\*****\_\_****\*\*****
 
 ## 8. Checklist kiểm thử (điền kết quả + chụp bằng chứng khi nộp)
 
@@ -164,14 +164,14 @@ Nhóm tự điền: phần nào nhóm đã đọc lại / kiểm thử độc l�
 - [ ] `<a href="javascript:...">`, `onerror=`, `<script>` gửi thẳng qua WS ⇒ bị loại khỏi DB.
 - [ ] Upload `.png` giả (file text) ⇒ `NOT_AN_IMAGE`; ảnh > 5 MB ⇒ `FILE_TOO_LARGE`; upload lỗi ⇒ draft còn.
 - [ ] Mất mạng một tab, tab khác gửi, bật lại ⇒ tải bù, không trùng.
-- [ ] Đối chiếu UI ↔ bảng `messages` ↔ `images` ↔ file trong `uploads/`.
+- [ ] Đối chiếu UI ↔ bảng `messages` ↔ `images` ↔ file trong bucket `uploads` (Supabase Dashboard → Storage).
 - [ ] Kết bạn: Gmail chưa có trong DB ⇒ báo lỗi; đã có ⇒ gửi lời mời; chấp nhận ⇒ chat được.
 - [ ] Đóng tab bạn ⇒ chấm xanh → xám; mở lại ⇒ xanh.
 - [ ] Đổi nền bằng mẫu và bằng ảnh từ máy; reload vẫn còn.
 - [ ] Gửi tin có link → link mở **tab mới**, trang chat không bị thoát; DOM có `rel="noopener noreferrer nofollow" target="_blank"`.
 - [ ] Gửi qua WS `<a href="https://x" target="_top" rel="opener">` ⇒ DB lưu `target="_blank"` + `rel="noopener noreferrer nofollow"`.
 - [ ] Upload file có header PNG hợp lệ + `<script>` phía sau, PNG hỏng CRC, JPEG cắt cụt ⇒ `NOT_AN_IMAGE`; PNG/JPEG/GIF/WebP bình thường ⇒ qua.
-- [ ] Upload 21 lần liên tiếp ⇒ lần vượt giới hạn nhận `429 UPLOAD_LIMIT`; đối chiếu số dòng `images` và file trong `uploads/`.
+- [ ] Upload 21 lần liên tiếp ⇒ lần vượt giới hạn nhận `429 UPLOAD_LIMIT`; đối chiếu số dòng `images` và file trong bucket `uploads` (Supabase Dashboard → Storage).
 - [ ] Soạn dở ở phòng Chung (có ảnh), sang phòng Web rồi quay lại ⇒ chữ + ảnh còn; gửi tin rồi đổi phòng ngay ⇒ quay lại thấy tin đã lưu, không trùng.
 
 ### Mẫu bug report
