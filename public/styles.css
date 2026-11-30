@@ -1384,3 +1384,188 @@ h3,
   margin: 0;
   color: #c33;
 }
+/* ---------- 📖 Hướng dẫn sử dụng ---------- */
+.help-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+.help-dialog[open] {
+  animation: pop .18s ease-out;
+}
+
+.help-list,
+.help-steps {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.help-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 8px 12px;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--pink-soft);
+  transition: transform .12s, box-shadow .12s;
+}
+
+.help-item:hover,
+.help-item:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px var(--pink);
+}
+
+.help-ico {
+  font-size: 1.6rem;
+  width: 2.2rem;
+  text-align: center;
+  flex: none;
+}
+
+.help-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.help-txt small {
+  opacity: .7;
+}
+
+.help-steps {
+  counter-reset: st;
+}
+
+.help-step {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px 10px 46px;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--pink-soft);
+  line-height: 1.4;
+}
+
+.help-step::before {
+  counter-increment: st;
+  content: counter(st);
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pink);
+  color: #fff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.help-step:hover,
+.help-step:focus-visible {
+  box-shadow: 0 0 0 3px var(--pink);
+}
+
+.help-foot {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+#help-d-title {
+  margin-top: 10px;
+}
+
+/* Lớp khoanh vùng: phần ngoài mờ đi, chỗ cần chỉ sáng lên và có viền nhấp nháy */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.tour.hidden {
+  display: none;
+}
+
+.tour-spot {
+  position: fixed;
+  border: 3px dashed var(--pink);
+  box-shadow: 0 0 0 100vmax rgba(90, 40, 80, .62), 0 0 0 6px rgba(255, 255, 255, .85) inset;
+  transition: left .65s cubic-bezier(.2, .9, .25, 1.08), top .65s cubic-bezier(.2, .9, .25, 1.08),
+    width .65s cubic-bezier(.2, .9, .25, 1.08), height .65s cubic-bezier(.2, .9, .25, 1.08),
+    border-radius .65s;
+  animation: tour-pulse 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tour-spot.no-anim {
+  transition: none;
+}
+
+.tour-spot.none {
+  border-color: transparent;
+  animation: none;
+}
+
+@keyframes tour-pulse {
+  50% {
+    border-color: var(--orange);
+  }
+}
+
+.tour-card {
+  position: fixed;
+  background: #fffdf0;
+  color: var(--ink);
+  border: 4px solid #fff;
+  border-radius: 20px;
+  box-shadow: var(--sticker), 0 12px 40px rgba(0, 0, 0, .3);
+  padding: 14px 16px;
+  transition: left .5s ease, top .5s ease, opacity .2s;
+}
+
+.tour-card.busy {
+  opacity: 0;
+}
+
+.tour-card p {
+  margin: 4px 0 12px;
+  line-height: 1.45;
+}
+
+.tour-count {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--pink);
+}
+
+.tour-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tour-actions #tour-stop {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot,
+  .tour-card {
+    transition: none;
+    animation: none;
+  }
+}

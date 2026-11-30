@@ -14,7 +14,9 @@
 - **Vẽ gửi bạn** (kiểu Instagram): nút ✏️ ở thanh soạn tin → vẽ bằng bút/tẩy, chọn màu, cỡ nét, hoàn tác → gửi vào chat như một ảnh.
 - Bấm **hình đại diện** của mình để xổ ra khung _Kết bạn bằng Gmail_ và _Lời mời_ (có chấm đỏ báo số lời mời mới); bấm lần nữa để ẩn.
 - **Vẽ lên nền**: nút 🖍️ _Vẽ lên nền_ ở đầu khung chat → vẽ thẳng lên nền phòng chat (bút, tẩy, màu, cỡ, hoàn tác) → ✓ Lưu. Nét vẽ nằm dưới bong bóng chat, lưu lại và chỉ bạn nhìn thấy.
-- Bấm vào tên của mình (có biểu tượng ✎) để **đổi tên hiển thị**.
+- Bấm vào tên của mình (có biểu tượng ✎) để **đổi tên hiển thị**. Tên trên mọi tin nhắn (cả lịch sử cũ) luôn lấy từ bảng `users`, và được cập nhật realtime cho bạn bè / người cùng phòng.
+- **Dán ảnh (Ctrl+V)** thẳng vào ô soạn tin: ảnh chụp màn hình hoặc ảnh copy từ web/app khác sẽ tự được đính kèm, không cần chọn file từ máy.
+- **📖 Hướng dẫn sử dụng**: bấm biểu tượng cuốn sách (cạnh nút đăng xuất, và ở đầu khung chat) để xem danh sách chức năng; bấm từng chức năng để đọc cách dùng bằng lời dễ hiểu, hoặc bấm "Chỉ mình xem" để màn hình khoanh vùng + zoom vào đúng nút cần bấm (code trong `public/help.js`).
 - Dữ liệu lưu trong **Supabase** (PostgreSQL).
 - Giao diện vàng – hồng kiểu tem dán (sticker), responsive cho điện thoại.
 

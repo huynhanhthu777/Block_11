@@ -32,6 +32,23 @@ function setUserName(uid, name) {
   if (set) for (const w of set) w.user.name = name; // các connection đang mở dùng tên mới cho tin tiếp theo
 }
 
+// Đổi tên: báo cho chính user (mọi tab), bạn bè và những người đang ở cùng phòng để cập nhật tên trên tin cũ ngay
+async function announceRename(uid, name) {
+  const payload = { type: 'user:renamed', userId: uid, name };
+  const sent = new Set();
+  const push = (ws) => { if (!sent.has(ws)) { sent.add(ws); sendJson(ws, payload); } };
+  const own = online.get(uid);
+  if (own) {
+    for (const ws of own) {
+      push(ws);
+      for (const rid of ws.joined) { const set = rooms.get(rid); if (set) for (const w of set) push(w); }
+    }
+  }
+  try {
+    for (const fid of await friendIdsOf(uid)) { const set = online.get(fid); if (set) for (const w of set) push(w); }
+  } catch (e) { console.error('announceRename error', e.message); }
+}
+
 // Hủy kết bạn: đá mọi connection khỏi phòng DM ngay (không đợi họ reconnect)
 function evictRoom(roomId) {
   const set = rooms.get(roomId);
@@ -280,4 +297,4 @@ function attach(server) {
   return wss;
 }
 
-module.exports = { attach, isOnline, sendToUser, setUserName, evictRoom };
+module.exports = { attach, isOnline, sendToUser, setUserName, evictRoom, announceRename };

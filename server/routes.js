@@ -11,7 +11,7 @@ const {
 } = require("./config");
 const { saveImage } = require("./images");
 const { canAccessRoom, MESSAGE_SELECT, toMessage } = require("./social");
-const { isOnline, sendToUser, setUserName, evictRoom } = require("./ws");
+const { isOnline, sendToUser, setUserName, evictRoom, announceRename } = require("./ws");
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) =>
@@ -91,6 +91,7 @@ router.put(
       .single();
     if (error) throw error;
     setUserName(req.uid, name);
+    announceRename(req.uid, name);
     res.json({ user: data });
   }),
 );

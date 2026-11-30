@@ -24,14 +24,15 @@ async function friendIdsOf(uid) {
   return (data || []).map((f) => (f.requester_id === uid ? f.addressee_id : f.requester_id));
 }
 
-const MESSAGE_SELECT = '*, users(avatar_url), images(storage_key)';
+// Tên hiển thị luôn lấy từ bảng users (tên hiện tại), display_name lưu trong messages chỉ là dự phòng
+const MESSAGE_SELECT = '*, users(name,avatar_url), images(storage_key)';
 
 function toMessage(row) {
   return {
     id: Number(row.id),
     roomId: Number(row.room_id),
     userId: row.user_id,
-    displayName: row.display_name,
+    displayName: (row.users && row.users.name) || row.display_name,
     avatarUrl: row.users ? row.users.avatar_url : null,
     content: row.content,
     format: row.format,

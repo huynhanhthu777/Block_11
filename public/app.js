@@ -50,7 +50,7 @@
     try {
       res = await fetch("/api" + path, init);
     } catch {
-      throw Object.assign(new Error("Không kết nối được server."), {
+      throw Object.assign(new Error("Không kết nối được. Bạn kiểm tra mạng rồi thử lại nhé."), {
         code: "NETWORK",
       });
     }
@@ -140,7 +140,7 @@
       /* chưa đăng nhập */
     }
     if (!cfg) {
-      $("#login-msg").textContent = "Không kết nối được server.";
+      $("#login-msg").textContent = "Không kết nối được. Bạn kiểm tra mạng rồi thử lại nhé.";
       return;
     }
     initGoogle(cfg.googleClientId);
@@ -474,6 +474,9 @@
         }
         break;
       }
+      case "user:renamed":
+        applyRename(m.userId, m.name);
+        break;
       case "friends:changed":
         refreshSidebar();
         break;
@@ -484,6 +487,31 @@
       default:
         break;
     }
+  }
+
+  /** Đổi tên → cập nhật mọi chỗ đang hiển thị tên cũ (tin trong khung chat, sidebar, tiêu đề phòng). */
+  function applyRename(userId, name) {
+    if (state.me && state.me.id === userId) {
+      state.me.name = name;
+      $("#me-name").textContent = name;
+    }
+    for (const m of state.msgs.values()) if (m.userId === userId) m.displayName = name;
+    for (const row of document.querySelectorAll("#msg-list .msg")) {
+      if (row.dataset.userId !== userId) continue;
+      const who = row.querySelector(".who");
+      if (who) who.textContent = name;
+      const av = row.querySelector("img.avatar");
+      const msg = state.msgs.get(Number(row.dataset.id));
+      if (av && msg && !msg.avatarUrl) setAvatar(av, null, name); // avatar chữ cái đầu theo tên mới
+    }
+    const f = state.friends.find((x) => x.user.id === userId);
+    if (f) f.user.name = name;
+    if (state.current && state.current.friendId === userId) {
+      state.current.title = name;
+      const t = $("#head-name");
+      if (t) t.textContent = name;
+    }
+    renderSidebar();
   }
 
   /* ------------------------------------------------------------ mở phòng + lịch sử */
@@ -589,13 +617,14 @@
       node.innerHTML = m.content;
     else {
       node.textContent = m.content;
-      node.title = `Định dạng ${m.format} v${m.version} (không hỗ trợ hiển thị đầy đủ)`;
+      node.title = "Tin nhắn này chưa hiển thị đầy đủ";
     }
   }
 
   function buildMessageNode(m, pendingEntry) {
     const mine = m.userId === state.me.id;
     const row = el("div", "msg" + (mine ? " mine" : ""));
+    row.dataset.userId = m.userId;
     if (!mine) {
       const av = el("img", "avatar");
       av.alt = "";
@@ -675,7 +704,7 @@
     if (quill) return;
     quill = new Quill("#editor", {
       theme: "snow",
-      placeholder: "Nhắn gì đó… (Enter để gửi, Shift+Enter xuống dòng)",
+      placeholder: "Hãy gửi một lời nhắn…",
       formats: ["bold", "italic", "list", "link"],
       modules: {
         toolbar: "#toolbar",
@@ -764,7 +793,7 @@
       state.attach = d.attach;
       $("#attach-preview").classList.remove("hidden");
       $("#attach-img").src = d.attach.url;
-      $("#attach-status").textContent = "Ảnh sẵn sàng · tối đa 1 ảnh mỗi tin";
+      $("#attach-status").textContent = "Ảnh đã sẵn sàng 🖼️";
     }
   }
 
@@ -907,11 +936,11 @@
     return data;
   }
 
-  async function onPickImage() {
-    const input = $("#file-input");
-    const file = input.files[0];
-    input.value = "";
-    if (!file) return;
+  /** Đính kèm 1 ảnh (từ file chọn, hoặc dán từ clipboard): hiện xem trước, upload, giữ id để gửi cùng tin. */
+  async function attachImageFile(file) {
+    if (!state.current) return;
+    if (state.uploading) return toast("Đang tải ảnh lên, đợi chút nhé.");
+    const replacing = !!state.attach;
     state.uploading = true;
     $("#send-btn").disabled = true; // khóa nút gửi khi đang upload
     $("#attach-preview").classList.remove("hidden");
@@ -920,7 +949,8 @@
     try {
       const r = await uploadImage(file, "message");
       state.attach = { id: r.imageId, url: r.url };
-      $("#attach-status").textContent = "Ảnh sẵn sàng · tối đa 1 ảnh mỗi tin";
+      $("#attach-status").textContent = "Ảnh đã sẵn sàng 🖼️";
+      if (replacing) toast("Mỗi tin gửi được 1 ảnh thôi nên mình đã đổi sang ảnh mới nhé.");
     } catch (e) {
       clearAttach();
       toast(e.message); // nội dung đang soạn trong editor vẫn giữ nguyên
@@ -928,6 +958,38 @@
       state.uploading = false;
       $("#send-btn").disabled = false;
     }
+  }
+
+  async function onPickImage() {
+    const input = $("#file-input");
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    await attachImageFile(file);
+  }
+
+  /** Dán ảnh (Ctrl+V) vào ô soạn tin: ảnh copy từ web, ảnh chụp màn hình, ảnh copy từ app khác... */
+  function onPasteImage(e) {
+    const cd = e.clipboardData;
+    if (!cd) return;
+    let file = null;
+    for (const it of cd.items || []) {
+      if (it.kind === "file" && it.type.startsWith("image/")) {
+        file = it.getAsFile();
+        if (file) break;
+      }
+    }
+    if (!file) return; // không có ảnh -> để Quill dán chữ như bình thường
+    e.preventDefault();
+    e.stopPropagation();
+    // Clipboard vừa có ảnh vừa có chữ (copy từ Word/trang web): vẫn dán phần chữ
+    const text = cd.getData("text/plain");
+    if (text && text.trim() && quill) {
+      const range = quill.getSelection(true);
+      quill.insertText(range.index, text, "user");
+      quill.setSelection(range.index + text.length, 0, "silent");
+    }
+    attachImageFile(file);
   }
 
   function clearAttach() {
@@ -1477,8 +1539,8 @@
       save.disabled = true;
       try {
         const { user } = await api("/me", { method: "PUT", json: { name } });
+        applyRename(user.id, user.name);
         state.me = user;
-        $("#me-name").textContent = user.name;
         dlg.close();
         toast("Đã đổi tên hiển thị ✨");
       } catch (err) {
@@ -1517,6 +1579,8 @@
     $("#logout-btn").onclick = logout;
     $("#add-form").onsubmit = addFriend;
     $("#send-btn").onclick = sendMessage;
+    // capture=true để chạy TRƯỚC bộ xử lý dán của Quill
+    $("#editor").addEventListener("paste", onPasteImage, true);
     $("#attach-btn").onclick = () => $("#file-input").click();
     $("#file-input").onchange = onPickImage;
     $("#attach-remove").onclick = clearAttach;
