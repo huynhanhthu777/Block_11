@@ -1,5 +1,5 @@
 -- =====================================================================
--- Pinky Chat - Database schema (Supabase / PostgreSQL)
+-- CHITCHAT-US - Database schema (Supabase / PostgreSQL)
 -- Chạy toàn bộ file này trong Supabase -> SQL Editor -> New query -> Run
 -- Có thể chạy lại nhiều lần (idempotent).
 -- =====================================================================

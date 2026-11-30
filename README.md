@@ -1,4 +1,4 @@
-# 💗 Pinky Chat — Realtime Web Application (Block 11)
+# 💗 CHITCHAT-US — Realtime Web Application (Block 11)
 
 Ứng dụng chat realtime kiểu **CSR** (Client-Side Rendering): frontend thuần HTML/CSS/JS chạy ở trình duyệt, gọi HTTP API + WebSocket tới server Node.js.
 
@@ -8,12 +8,12 @@
 - **Kết bạn bằng cách tìm Gmail** — server kiểm tra Gmail đã có trong database chưa (chưa có → báo "chưa đăng ký").
 - Chat realtime 1-1 với bạn bè + 2 phòng chung tạo sẵn (`Chung`, `Web`).
 - **Danh sách bạn bè hiện online / offline** (kèm "offline X phút trước").
-- Rich text (đoạn văn, **đậm**, *nghiêng*, danh sách, link) bằng Quill; server validate + sanitize.
+- Rich text (đoạn văn, **đậm**, _nghiêng_, danh sách, link) bằng Quill; server validate + sanitize.
 - Đính kèm tối đa 1 ảnh / tin; **ảnh lưu trong thư mục local `uploads/`**.
 - **Đổi ảnh nền phòng chat**: chọn mẫu có sẵn hoặc chọn ảnh từ máy (mỗi người một nền riêng cho từng phòng).
 - **Vẽ gửi bạn** (kiểu Instagram): nút ✏️ ở thanh soạn tin → vẽ bằng bút/tẩy, chọn màu, cỡ nét, hoàn tác → gửi vào chat như một ảnh.
-- Bấm **hình đại diện** của mình để xổ ra khung *Kết bạn bằng Gmail* và *Lời mời* (có chấm đỏ báo số lời mời mới); bấm lần nữa để ẩn.
-- **Vẽ lên nền**: nút 🖍️ *Vẽ lên nền* ở đầu khung chat → vẽ thẳng lên nền phòng chat (bút, tẩy, màu, cỡ, hoàn tác) → ✓ Lưu. Nét vẽ nằm dưới bong bóng chat, lưu lại và chỉ bạn nhìn thấy.
+- Bấm **hình đại diện** của mình để xổ ra khung _Kết bạn bằng Gmail_ và _Lời mời_ (có chấm đỏ báo số lời mời mới); bấm lần nữa để ẩn.
+- **Vẽ lên nền**: nút 🖍️ _Vẽ lên nền_ ở đầu khung chat → vẽ thẳng lên nền phòng chat (bút, tẩy, màu, cỡ, hoàn tác) → ✓ Lưu. Nét vẽ nằm dưới bong bóng chat, lưu lại và chỉ bạn nhìn thấy.
 - Bấm vào tên của mình (có biểu tượng ✎) để **đổi tên hiển thị**.
 - Dữ liệu lưu trong **Supabase** (PostgreSQL).
 - Giao diện vàng – hồng kiểu tem dán (sticker), responsive cho điện thoại.
@@ -40,10 +40,10 @@ cp .env.example .env      # Windows: copy .env.example .env
 
 ### 2.2 Google đăng nhập
 
-1. <https://console.cloud.google.com> → tạo project → **APIs & Services → OAuth consent screen** (External, điền tên app, email). Ở mục *Test users* thêm các Gmail dùng để thử.
+1. <https://console.cloud.google.com> → tạo project → **APIs & Services → OAuth consent screen** (External, điền tên app, email). Ở mục _Test users_ thêm các Gmail dùng để thử.
 2. **Credentials → Create credentials → OAuth client ID → Web application**.
 3. **Authorized JavaScript origins**: `http://localhost:3000` (không cần redirect URI).
-4. Copy *Client ID* → `GOOGLE_CLIENT_ID` trong `.env`.
+4. Copy _Client ID_ → `GOOGLE_CLIENT_ID` trong `.env`.
 
 ### 2.3 `.env`
 
@@ -69,15 +69,15 @@ Mở <http://localhost:3000>. Để thử kết bạn / online: mở **2 trình 
 
 ## 4. Thử nhanh các chức năng
 
-| Muốn thử | Cách làm |
-|---|---|
-| Kết bạn | Ô "Kết bạn bằng Gmail" → nhập Gmail của tài khoản kia (tài khoản đó phải đã đăng nhập app ít nhất 1 lần) → bên kia bấm **Chấp nhận** |
-| Online/offline | Đóng tab của bạn kia → chấm xanh chuyển xám ngay |
-| Đổi nền | Mở phòng chat → **🎨 Đổi nền** → chọn mẫu hoặc **Chọn ảnh từ máy** |
-| Gửi ảnh | Biểu tượng 🖼️ trong thanh công cụ soạn tin |
-| Vẽ rồi gửi | Biểu tượng ✏️ trong thanh công cụ soạn tin |
-| Vẽ lên nền | Nút 🖍️ *Vẽ lên nền* trên đầu khung chat |
-| Reconnect | DevTools → Network → Offline vài giây rồi bật lại |
+| Muốn thử       | Cách làm                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Kết bạn        | Ô "Kết bạn bằng Gmail" → nhập Gmail của tài khoản kia (tài khoản đó phải đã đăng nhập app ít nhất 1 lần) → bên kia bấm **Chấp nhận** |
+| Online/offline | Đóng tab của bạn kia → chấm xanh chuyển xám ngay                                                                                     |
+| Đổi nền        | Mở phòng chat → **🎨 Đổi nền** → chọn mẫu hoặc **Chọn ảnh từ máy**                                                                   |
+| Gửi ảnh        | Biểu tượng 🖼️ trong thanh công cụ soạn tin                                                                                           |
+| Vẽ rồi gửi     | Biểu tượng ✏️ trong thanh công cụ soạn tin                                                                                           |
+| Vẽ lên nền     | Nút 🖍️ _Vẽ lên nền_ trên đầu khung chat                                                                                              |
+| Reconnect      | DevTools → Network → Offline vài giây rồi bật lại                                                                                    |
 
 ## 5. Cấu trúc thư mục
 
@@ -96,6 +96,6 @@ Chi tiết xem [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 - **`Thiếu hoặc chưa điền biến ...`** → chưa điền `.env`.
 - **Nút Google không hiện / `origin_mismatch`** → origin trong Google Console phải đúng `http://localhost:3000` (đúng cổng).
-- **Đăng nhập báo `access_denied`** → app đang ở chế độ Testing, hãy thêm Gmail vào *Test users*.
+- **Đăng nhập báo `access_denied`** → app đang ở chế độ Testing, hãy thêm Gmail vào _Test users_.
 - **Tìm Gmail báo "chưa có trong hệ thống"** → người đó chưa đăng nhập app lần nào (tài khoản chỉ được tạo khi đăng nhập lần đầu).
 - **Không lưu được tin** → kiểm tra đã chạy `schema.sql` và dùng đúng key `service_role`.
